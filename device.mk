@@ -3,8 +3,7 @@ PRODUCT_CHARACTERISTICS := desktop
 PRODUCT_USE_DYNAMIC_PARTITION_SIZE := true
 
 # Soong analysis reads every Android.bp in the tree; skipping other platforms' trees keeps it within
-# a 32 GB machine. Nothing a PC build needs lives here. trusty/user/desktop (the Trusty apps of Google's desktop
-# hardware) also defines a filegroup "test_data", like system/desktop/cros-codecs: Soong stopped on the duplicate.
+# a 32 GB machine. Nothing a PC build needs lives here.
 PRODUCT_SOURCE_ROOT_DIRS += \
     -device/google_car \
     -device/qcom \
@@ -18,7 +17,6 @@ PRODUCT_SOURCE_ROOT_DIRS += \
     -hardware/telink \
     -hardware/ti \
     -kernel/pc \
-    -trusty/user/desktop \
     -vendor/codeaurora \
     -vendor/qcom
 
