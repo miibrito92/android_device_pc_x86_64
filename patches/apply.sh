@@ -17,6 +17,12 @@ find . -name '*.patch' -printf '%h\n' | sort -u | while read -r dir; do
 			echo "$project: already has \"$subject\""
 			continue
 		fi
+		# A shallow tree (repo init --depth=1) has one commit per project, so the subject is not in its log:
+		# a patch whose change reverses cleanly is in the files already (a fork that carries it, say).
+		if git -C "$TOP/$project" apply --check -R "$patch" 2>/dev/null; then
+			echo "$project: already has the change of \"$subject\""
+			continue
+		fi
 		git -C "$TOP/$project" am -q --3way "$patch"
 		echo "$project: applied \"$subject\""
 	done
