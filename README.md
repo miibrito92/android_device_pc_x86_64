@@ -137,8 +137,9 @@ python3 device/pc/pc_x86_64/iso/build_iso.py out/lineage-pc.iso   # signs GRUB a
 Host tools: AOSP's prebuilts plus `grub2-mkimage` (Fedora's grub2 2.12 with `--sbat`), `sbsign`/`sbverify`
 (sbsigntools), `openssl`, `xorriso`, `mtools`, `dosfstools`, `curl`, `rpm2cpio` and `cpio`.
 
-On a 32 GB machine Soong's analysis needs help: a large zstd zram, `GOGC=50 GOMEMLIMIT=20GiB`, and the
-`PRODUCT_SOURCE_ROOT_DIRS` exclusions in `device.mk` (other platforms' trees).
+On a 32 GB machine Soong's analysis needs help: a large zstd zram, `GOGC=50 GOMEMLIMIT=20GiB` (soong_build
+runs under `env -i`: `patches/build/soong` hands it these two), and the `PRODUCT_SOURCE_ROOT_DIRS`
+exclusions in `device.mk` (other platforms' trees).
 
 ### Trying a kernel without building Android
 

@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: miibrito92 <43927953+miibrito92@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 21:09:03 +0000
+Subject: [PATCH] soong_ui: pass GOGC and GOMEMLIMIT to soong_build
+
+soong_build runs under env -i, so the Go garbage collector settings
+of the build's environment never reached it: on a machine with 30 GB
+of RAM its analysis grew past 50 GB and was killed. With GOGC=50
+GOMEMLIMIT=20GiB passed through it fits in RAM plus zram.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Change-Id: Ie17d1e0255e806fce654623a5d781d6501fb6a48
+---
+ ui/build/soong.go | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/ui/build/soong.go b/ui/build/soong.go
+index 4521b4a..cb7a5e5 100644
+--- a/ui/build/soong.go
++++ b/ui/build/soong.go
+@@ -215,6 +215,13 @@ func (pb PrimaryBuilderFactory) primaryBuilderInvocation(config Config) bootstra
+ 
+ 	commonArgs = append(commonArgs, "-l", filepath.Join(pb.config.FileListDir(), "Android.bp.list"))
+ 	invocationEnv := make(map[string]string)
++	// soong_build runs under env -i: hand it the Go garbage collector's settings, so a machine with
++	// less RAM can trade analysis time for memory (GOGC=50 GOMEMLIMIT=20GiB, say).
++	for _, name := range []string{"GOGC", "GOMEMLIMIT"} {
++		if value, ok := config.Environment().Get(name); ok {
++			invocationEnv[name] = value
++		}
++	}
+ 	if pb.debugPort != "" {
+ 		//debug mode
+ 		commonArgs = append(commonArgs, "--delve_listen", pb.debugPort,
+-- 
+2.56.1
+
