@@ -28,5 +28,22 @@ class QemuTabletIdcTest(unittest.TestCase):
                     DEVICE_MK)
 
 
+class LgTouchMonitorIdcTest(unittest.TestCase):
+    """The LG 17MB15T touch monitor (Edamak 16fd:d091) reports absolute X/Y and mouse buttons."""
+
+    IDC = (ROOT / "idc" / "Vendor_16fd_Product_d091.idc").read_text()
+
+    def test_is_a_touch_screen_with_the_primary_button_as_touch(self):
+        for line in ("touch.deviceType = touchScreen", "touch.emulateTouch = 1", "device.internal = 1"):
+            with self.subTest(line=line):
+                self.assertIn(line, self.IDC)
+
+    def test_installed_by_vendor_and_product(self):
+        self.assertIn(
+            "device/pc/pc_x86_64/touch/idc/Vendor_16fd_Product_d091.idc:"
+            "$(TARGET_COPY_OUT_VENDOR)/usr/idc/Vendor_16fd_Product_d091.idc",
+            DEVICE_MK)
+
+
 if __name__ == "__main__":
     unittest.main()
