@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: miibrito92 <43927953+miibrito92@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 00:00:00 +0000
+Subject: [PATCH] usb: core: quirks: reset the LG TS2009F touch screen on resume
+
+The touch screen of the LG 17MB15T monitor (16fd:d091, Edamak) stays on
+the bus through suspend, but sends no more reports after resume until it
+is plugged in again. A reset on resume brings it back.
+
+---
+diff --git a/drivers/usb/core/quirks.c b/drivers/usb/core/quirks.c
+--- a/drivers/usb/core/quirks.c
++++ b/drivers/usb/core/quirks.c
+@@ -506,6 +506,9 @@
+ 	/* Razer - Razer Kiyo Pro Webcam */
+ 	{ USB_DEVICE(0x1532, 0x0e05), .driver_info = USB_QUIRK_NO_LPM },
+ 
++	/* Edamak LG TS2009F-USB touch screen (LG 17MB15T): silent after resume */
++	{ USB_DEVICE(0x16fd, 0xd091), .driver_info = USB_QUIRK_RESET_RESUME },
++
+ 	/* Lenovo ThinkPad OneLink+ Dock twin hub controllers (VIA Labs VL812) */
+ 	{ USB_DEVICE(0x17ef, 0x1018), .driver_info = USB_QUIRK_RESET_RESUME },
+ 	{ USB_DEVICE(0x17ef, 0x1019), .driver_info = USB_QUIRK_RESET_RESUME },
+-- 
+2.47.0
